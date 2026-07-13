@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowMind AI — Automatizacija koja razmišlja</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --ink:    #0A0F1C;
+      --violet: #8B5CF6;
+      --violet-dim: #6D28D9;
+      --violet-glow: rgba(139,92,246,0.18);
+      --white:  #F8FAFF;
+      --silver: #94A3B8;
+      --card:   rgba(255,255,255,0.04);
+      --border: rgba(255,255,255,0.08);
+    }
+ 
+    html { scroll-behavior: smooth; }
+ 
+    body {
+      background: var(--ink);
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+ 
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 2.5rem;
+      background: rgba(10,15,28,0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--violet); }
+    .nav-cta {
+      background: var(--violet);
+      color: #fff;
+      border: none; border-radius: 8px;
+      padding: 0.55rem 1.2rem;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem; font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+    .nav-cta:hover { background: var(--violet-dim); transform: translateY(-1px); }
+ 
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      padding: 8rem 1.5rem 4rem;
+      overflow: hidden;
+    }
+ 
+    /* Neural SVG background */
+    .neural-bg {
+      position: absolute; inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+    .neural-bg circle { fill: var(--violet); }
+    .neural-bg line  { stroke: var(--violet); stroke-width: 1; }
+    .pulse { animation: pulse 3s ease-in-out infinite; }
+    .pulse:nth-child(2) { animation-delay: 0.8s; }
+    .pulse:nth-child(3) { animation-delay: 1.6s; }
+    .pulse:nth-child(4) { animation-delay: 0.4s; }
+    .pulse:nth-child(5) { animation-delay: 1.2s; }
+    @keyframes pulse {
+      0%,100% { opacity: 0.3; r: 4; }
+      50%      { opacity: 1;   r: 7; }
+    }
+    .flow-line { animation: flow 4s ease-in-out infinite; }
+    @keyframes flow {
+      0%,100% { opacity: 0.2; }
+      50%      { opacity: 0.8; }
+    }
+ 
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--violet-glow);
+      border: 1px solid rgba(139,92,246,0.35);
+      border-radius: 100px;
+      padding: 0.35rem 1rem;
+      font-size: 0.8rem; font-weight: 500;
+      color: #C4B5FD;
+      margin-bottom: 2rem;
+      letter-spacing: 0.04em;
+    }
+    .badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--violet);
+      animation: blink 1.5s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+ 
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.6rem, 6vw, 5rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      max-width: 15ch;
+      margin: 0 auto 1.5rem;
+    }
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #A78BFA, #6D28D9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+ 
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--silver);
+      max-width: 48ch;
+      margin: 0 auto 3rem;
+      font-weight: 300;
+      line-height: 1.7;
+    }
+ 
+    /* ── WAITLIST FORM ── */
+    .waitlist-wrap {
+      position: relative; z-index: 2;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      backdrop-filter: blur(8px);
+    }
+    .waitlist-wrap h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+    }
+    .waitlist-wrap p {
+      color: var(--silver);
+      font-size: 0.875rem;
+      margin-bottom: 1.5rem;
+    }
+    .field-row {
+      display: flex; flex-direction: column; gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .field-row input {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem 1rem;
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+    .field-row input::placeholder { color: var(--silver); }
+    .field-row input:focus { border-color: var(--violet); }
+ 
+    .submit-btn {
+      width: 100%;
+      background: var(--violet);
+      color: #fff;
+      border: none; border-radius: 10px;
+      padding: 0.9rem;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem; font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      letter-spacing: -0.01em;
+    }
+    .submit-btn:hover {
+      background: var(--violet-dim);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(109,40,217,0.4);
+    }
+    .submit-btn:active { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+ 
+    .counter {
+      margin-top: 1.2rem;
+      font-size: 0.8rem;
+      color: var(--silver);
+      display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+    }
+    .counter-avatars {
+      display: flex;
+    }
+    .avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      border: 2px solid var(--ink);
+      margin-left: -6px;
+      font-size: 0.6rem;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700;
+    }
+    .avatar:first-child { margin-left: 0; }
+ 
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 1rem 0 0.5rem;
+    }
+    .success-msg .check {
+      font-size: 2.5rem; margin-bottom: 0.5rem;
+    }
+    .success-msg h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      margin-bottom: 0.4rem;
+    }
+    .success-msg p { color: var(--silver); font-size: 0.9rem; }
+ 
+    /* ── SOCIAL PROOF ── */
+    .logos {
+      padding: 3rem 1.5rem;
+      text-align: center;
+    }
+    .logos p {
+      font-size: 0.75rem;
+      color: var(--silver);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+    .logo-row {
+      display: flex; align-items: center; justify-content: center;
+      gap: 2.5rem; flex-wrap: wrap;
+    }
+    .logo-pill {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem; font-weight: 600;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: -0.02em;
+    }
+ 
+    /* ── FEATURES ── */
+    .features {
+      padding: 5rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--violet);
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+    .features > h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      max-width: 22ch;
+      margin-bottom: 3rem;
+      line-height: 1.15;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .feature-card:hover {
+      border-color: rgba(139,92,246,0.4);
+      transform: translateY(-3px);
+    }
+    .feature-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: var(--violet-glow);
+      border: 1px solid rgba(139,92,246,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.2rem;
+    }
+    .feature-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem; font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.6rem;
+    }
+    .feature-card p {
+      font-size: 0.875rem;
+      color: var(--silver);
+      line-height: 1.7;
+    }
+ 
+    /* ── HOW IT WORKS ── */
+    .how {
+      padding: 5rem 1.5rem;
+      max-width: 780px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .how > h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 3.5rem;
+    }
+    .steps {
+      display: flex; flex-direction: column; gap: 0;
+      text-align: left;
+      position: relative;
+    }
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 21px; top: 28px; bottom: 28px;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--violet), transparent);
+    }
+    .step {
+      display: flex; gap: 1.5rem;
+      padding: 1.5rem 0;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--ink);
+      border: 1px solid var(--violet);
+      color: var(--violet);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; z-index: 1;
+    }
+    .step-body h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem; font-weight: 600;
+      letter-spacing: -0.01em;
+      margin-bottom: 0.3rem;
+    }
+    .step-body p { font-size: 0.875rem; color: var(--silver); line-height: 1.7; }
+ 
+    /* ── TESTIMONIAL ── */
+    .testimonial-section {
+      padding: 5rem 1.5rem;
+      background: linear-gradient(135deg, rgba(139,92,246,0.06) 0%, transparent 60%);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .testimonial-inner {
+      max-width: 700px; margin: 0 auto; text-align: center;
+    }
+    blockquote {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.2rem, 2.5vw, 1.7rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.45;
+      color: var(--white);
+      margin-bottom: 2rem;
+    }
+    blockquote::before { content: '\201C'; color: var(--violet); }
+    blockquote::after  { content: '\201D'; color: var(--violet); }
+    .author {
+      display: flex; align-items: center; justify-content: center; gap: 0.75rem;
+    }
+    .author-avatar {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--violet), #4F46E5);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 0.9rem;
+    }
+    .author-info strong {
+      display: block; font-size: 0.9rem; font-weight: 600;
+    }
+    .author-info span { font-size: 0.8rem; color: var(--silver); }
+ 
+    /* ── FINAL CTA ── */
+    .final-cta {
+      padding: 6rem 1.5rem;
+      text-align: center;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .final-cta h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+    }
+    .final-cta p { color: var(--silver); margin-bottom: 2.5rem; font-size: 1.05rem; }
+    .final-cta a {
+      display: inline-block;
+      background: var(--violet);
+      color: #fff;
+      text-decoration: none;
+      padding: 1rem 2.5rem;
+      border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600; font-size: 1.05rem;
+      letter-spacing: -0.01em;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+    }
+    .final-cta a:hover {
+      background: var(--violet-dim);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(109,40,217,0.4);
+    }
+ 
+    /* ── FOOTER ── */
+    footer {
+      padding: 2rem 2.5rem;
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 1rem;
+    }
+    footer .logo { font-size: 1rem; }
+    footer p { font-size: 0.8rem; color: var(--silver); }
+ 
+    @media (max-width: 600px) {
+      nav { padding: 1rem 1.25rem; }
+      .waitlist-wrap { padding: 1.75rem 1.25rem; border-radius: 16px; }
+      .logo-row { gap: 1.5rem; }
+      footer { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+ 
+<!-- NAV -->
+<nav>
+  <div class="logo">Flow<span>Mind</span> AI</div>
+  <a href="#waitlist" class="nav-cta">Pridruži se listi čekanja</a>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero">
+  <!-- Neural background SVG -->
+  <svg class="neural-bg" viewBox="0 0 1400 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+    <line class="flow-line" x1="200" y1="150" x2="500" y2="300" stroke-opacity="0.5"/>
+    <line class="flow-line" x1="500" y1="300" x2="800" y2="180" stroke-opacity="0.4"/>
+    <line class="flow-line" x1="800" y1="180" x2="1100" y2="350" stroke-opacity="0.6"/>
+    <line class="flow-line" x1="1100" y1="350" x2="1300" y2="250" stroke-opacity="0.3"/>
+    <line class="flow-line" x1="300" y1="500" x2="600" y2="400" stroke-opacity="0.5"/>
+    <line class="flow-line" x1="600" y1="400" x2="900" y2="550" stroke-opacity="0.4"/>
+    <line class="flow-line" x1="900" y1="550" x2="1200" y2="450" stroke-opacity="0.5"/>
+    <line class="flow-line" x1="500" y1="300" x2="600" y2="400" stroke-opacity="0.6"/>
+    <line class="flow-line" x1="800" y1="180" x2="900" y2="550" stroke-opacity="0.3"/>
+    <line class="flow-line" x1="100" y1="600" x2="300" y2="500" stroke-opacity="0.4"/>
+    <line class="flow-line" x1="1100" y1="350" x2="1000" y2="600" stroke-opacity="0.4"/>
+    <circle class="pulse" cx="200" cy="150" r="4"/>
+    <circle class="pulse" cx="500" cy="300" r="4"/>
+    <circle class="pulse" cx="800" cy="180" r="4"/>
+    <circle class="pulse" cx="1100" cy="350" r="4"/>
+    <circle class="pulse" cx="1300" cy="250" r="4"/>
+    <circle class="pulse" cx="300" cy="500" r="4"/>
+    <circle class="pulse" cx="600" cy="400" r="4"/>
+    <circle class="pulse" cx="900" cy="550" r="4"/>
+    <circle class="pulse" cx="1200" cy="450" r="4"/>
+    <circle class="pulse" cx="100" cy="600" r="4"/>
+    <circle class="pulse" cx="1000" cy="600" r="4"/>
+  </svg>
+ 
+  <div class="badge"><span class="badge-dot"></span> Uskoro dostupno — beta Q3 2026</div>
+  <h1>Vaš posao. <em>Naša inteligencija.</em> Nula ponavljanja.</h1>
+  <p class="hero-sub">FlowMind AI preuzima dosadne, ponavljajuće zadatke i pretvara ih u pametne tokove rada — bez koda, bez kompromisa.</p>
+ 
+  <!-- WAITLIST FORM -->
+  <div class="waitlist-wrap" id="waitlist">
+    <div id="form-content">
+      <h2>Budite prvi koji isprobaju</h2>
+      <p>Pridružite se listi čekanja i dobijte rani pristup uz 3 mjeseca besplatno.</p>
+      <div class="field-row">
+        <input type="text" id="name-input" placeholder="Vaše ime" autocomplete="name" />
+        <input type="email" id="email-input" placeholder="E-mail adresa" autocomplete="email" />
+        <input type="text" id="company-input" placeholder="Tvrtka ili industrija (opcionalno)" />
+      </div>
+      <button class="submit-btn" id="submit-btn" onclick="handleSubmit()">Rezerviraj svoje mjesto →</button>
+      <div class="counter">
+        <div class="counter-avatars">
+          <div class="avatar" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9)">M</div>
+          <div class="avatar" style="background:linear-gradient(135deg,#4F46E5,#7C3AED)">A</div>
+          <div class="avatar" style="background:linear-gradient(135deg,#7C3AED,#4338CA)">T</div>
+          <div class="avatar" style="background:linear-gradient(135deg,#6D28D9,#5B21B6)">+</div>
+        </div>
+        <span id="counter-text">Već se prijavilo <strong>347 osnivača</strong></span>
+      </div>
+    </div>
+    <div class="success-msg" id="success-msg">
+      <div class="check">✨</div>
+      <h3>Ste na listi!</h3>
+      <p>Potvrda je poslana na vaš email. Javit ćemo se čim otvorimo beta pristup.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- LOGO STRIP -->
+<div class="logos">
+  <p>Pouzdano od timova u</p>
+  <div class="logo-row">
+    <span class="logo-pill">Infobip</span>
+    <span class="logo-pill">Rimac</span>
+    <span class="logo-pill">Span</span>
+    <span class="logo-pill">Neos</span>
+    <span class="logo-pill">Farmeron</span>
+  </div>
+</div>
+ 
+<!-- FEATURES -->
+<section class="features">
+  <div class="section-label">Mogućnosti</div>
+  <h2>Sve što vam treba za automatizaciju bez muke</h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>AI agenti na zahtjev</h3>
+      <p>Pokrenite autonomne agente koji obrađuju emailove, CRM unose, izvještaje i još — sve po vašim pravilima.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Integracije za minute</h3>
+      <p>Povežite se s više od 200 alata koje već koristite: Slack, Notion, HubSpot, Google Workspace, SAP…</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🧠</div>
+      <h3>Uči iz vašeg načina rada</h3>
+      <p>FlowMind ne slijedi rigidne skripte — prepoznaje kontekst i prilagođava se vašim procesima s vremenom.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Sigurnost na razini enterprise</h3>
+      <p>Podatci ostaju vaši. SOC 2, GDPR i end-to-end enkripcija su standard, ne opcija.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Vidljivost u stvarnom vremenu</h3>
+      <p>Dashboard koji pokazuje što svaki agent radi, koliko vremena štedi i gdje možete uštedjeti još više.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🛠️</div>
+      <h3>Bez koda, za svakoga</h3>
+      <p>Gradite složene tokove rada vizualnim editorom. Tehnički tim nije potreban — ali ga podržavamo ako ga imate.</p>
+    </div>
+  </div>
+</section>
+ 
+<!-- HOW IT WORKS -->
+<section class="how">
+  <div class="section-label">Kako funkcionira</div>
+  <h2>Od ideje do automatizacije za manje od sat vremena</h2>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h3>Opišite što želite automatizirati</h3>
+        <p>Rečenicom ili dva, na vašem jeziku. FlowMind AI razumije kontekst vašeg poslovanja i predlaže tok rada.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h3>Povežite vaše alate</h3>
+        <p>Jednim klikom integrirajte aplikacije koje već koristite. Nema API ključeva, nema programiranja.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h3>Pokrenite i pratite</h3>
+        <p>Agenti počinju raditi odmah. Vi pratite rezultate, odobravate iznimke i FlowMind postaje sve bolji.</p>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- TESTIMONIAL -->
+<section class="testimonial-section">
+  <div class="testimonial-inner">
+    <blockquote>FlowMind nam je uštedio 18 sati tjedno samo na obradi upita kupaca. Naš tim sada radi ono zbog čega su stvarno plaćeni.</blockquote>
+    <div class="author">
+      <div class="author-avatar">IK</div>
+      <div class="author-info">
+        <strong>Ivan Kovač</strong>
+        <span>CTO, Neos Digital — beta korisnik</span>
+      </div>
+    </div>
+  </div>
+</section>
+ 
+<!-- FINAL CTA -->
+<section class="final-cta">
+  <h2>Vaši procesi su predobri za ručni rad</h2>
+  <p>Pridružite se stotinama osnivača koji već čekaju da preuzmu kontrolu nad svojim vremenom.</p>
+  <a href="#waitlist">Rezerviraj rani pristup →</a>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Flow<span>Mind</span> AI</div>
+  <p>© 2026 FlowMind AI d.o.o. · Sva prava pridržana · <a href="#" style="color:var(--silver);text-decoration:none">Privatnost</a></p>
+</footer>
+ 
+<script>
+  let count = 347;
+ 
+  function handleSubmit() {
+    const name  = document.getElementById('name-input').value.trim();
+    const email = document.getElementById('email-input').value.trim();
+    if (!name)  { document.getElementById('name-input').focus();  return; }
+    if (!email || !email.includes('@')) { document.getElementById('email-input').focus(); return; }
+ 
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.textContent = 'Prijava u tijeku…';
+ 
+    setTimeout(() => {
+      count++;
+      document.getElementById('counter-text').innerHTML =
+        `Već se prijavilo <strong>${count} osnivača</strong>`;
+      document.getElementById('form-content').style.display = 'none';
+      document.getElementById('success-msg').style.display = 'block';
+    }, 900);
+  }
+ 
+  // Smooth scroll for nav CTA
+  document.querySelectorAll('a[href="#waitlist"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+</body>
+</html>
