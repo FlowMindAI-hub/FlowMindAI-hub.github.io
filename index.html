@@ -723,6 +723,47 @@
       document.getElementById('waitlist').scrollIntoView({ behavior: 'smooth' });
     });
   });
+
+  // Modal functions
+  function openModal(type) {
+    document.getElementById('modal-' + type).style.display = 'block';
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(type) {
+    document.getElementById('modal-' + type).style.display = 'none';
+    document.body.style.overflow = '';
+  }
+  // Close modal on backdrop click
+  ['privacy','terms'].forEach(type => {
+    document.getElementById('modal-' + type).addEventListener('click', function(e) {
+      if (e.target === this) closeModal(type);
+    });
+  });
+  // Close on Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeModal('privacy'); closeModal('terms'); }
+  });
+
+  // Cookie banner
+  function openCookies() {
+    document.getElementById('cookie-banner').style.display = 'flex';
+  }
+  function acceptCookies() {
+    localStorage.setItem('cookies_accepted', 'true');
+    document.getElementById('cookie-banner').style.display = 'none';
+  }
+  function declineCookies() {
+    localStorage.setItem('cookies_accepted', 'declined');
+    document.getElementById('cookie-banner').style.display = 'none';
+  }
+  // Show cookie banner on first visit
+  window.addEventListener('load', () => {
+    if (!localStorage.getItem('cookies_accepted')) {
+      setTimeout(() => {
+        document.getElementById('cookie-banner').style.display = 'flex';
+      }, 1500);
+    }
+  });
 </script>
 </body>
 </html>
